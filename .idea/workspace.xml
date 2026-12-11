@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="2d5309d8-9aeb-41c3-a5bb-10ace864aef8" name="Changes" comment="" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Kotlin Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/src/main/kotlin/cat/inslaferreria/FlightQueueManager.kt" root0="FORCE_HIGHLIGHTING" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.3867256979730227" />
+      <entry key="MS500" value="3.57053092619015" />
+      <entry key="S2" value="8.656276780096217" />
+      <entry key="S5" value="14.961624925480672" />
+      <entry key="S10" value="21.754547049648785" />
+      <entry key="S30" value="32.494977740955036" />
+      <entry key="S60" value="37.08818228800227" />
+      <entry key="M2" value="40.62294980415991" />
+      <entry key="M5" value="50.8949158105913" />
+      <entry key="M10" value="64.1947731505056" />
+      <entry key="M15" value="72.02360039753829" />
+      <entry key="M30" value="83.61023900965299" />
+      <entry key="H1" value="92.59685921014946" />
+      <entry key="H2" value="98.81238711128987" />
+      <entry key="H4" value="102.60451196016841" />
+      <entry key="D1" value="107.5338559367027" />
+      <entry key="W1" value="111.01823201205907" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="1.6487221928008636E-93" />
+      <entry key="S5" value="7.855193387664231E-38" />
+      <entry key="S10" value="3.3100705030129722E-19" />
+      <entry key="S30" value="1.3661736678669584E-6" />
+      <entry key="S60" value="0.0026920775556258498" />
+      <entry key="M2" value="0.16606083928500387" />
+      <entry key="M5" value="2.552702668666693" />
+      <entry key="M10" value="6.6932264092550495" />
+      <entry key="M15" value="9.282527568828524" />
+      <entry key="M30" value="12.908944530063954" />
+      <entry key="H1" value="15.23840090576882" />
+      <entry key="H2" value="16.56039574241855" />
+      <entry key="H4" value="17.264851153771456" />
+      <entry key="D1" value="17.875286562960138" />
+      <entry key="W1" value="17.98212943414324" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="1.2523479474329158" />
+      <entry key="MS500" value="3.503933352626757" />
+      <entry key="S2" value="8.619523141890825" />
+      <entry key="S5" value="14.936598516749768" />
+      <entry key="S10" value="21.734244599143846" />
+      <entry key="S30" value="32.482679396514264" />
+      <entry key="S60" value="37.082887620272324" />
+      <entry key="M2" value="40.773180369465834" />
+      <entry key="M5" value="53.38661338817165" />
+      <entry key="M10" value="70.81463303279061" />
+      <entry key="M15" value="81.24004880081031" />
+      <entry key="M30" value="96.4743651848664" />
+      <entry key="H1" value="107.80911182457267" />
+      <entry key="H2" value="115.3586508601372" />
+      <entry key="H4" value="119.86201527029074" />
+      <entry key="D1" value="125.40787577691377" />
+      <entry key="W1" value="129.00017903100812" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 2
+}</component>
+  <component name="ProjectId" id="3N0teHkJv8grPUJvxiLlhS1jizg" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "feature/security-and-queue",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "to.speed.mode.migration.done": "true"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-a203e0a19954-intellij.indexing.shared.core-IU-262.10968.63" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.10968.63" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="2d5309d8-9aeb-41c3-a5bb-10ace864aef8" name="Changes" comment="" />
+      <created>1796395908816</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796395908816</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

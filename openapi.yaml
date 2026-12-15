@@ -1,0 +1,116 @@
+openapi: 3.0.3
+
+info:
+  title: Tello Mission Control Hub API
+  version: 1.0.0
+  description: API REST de supervisió del sistema de control del dron DJI Tello.
+
+servers:
+  - url: http://localhost:8080
+    description: Servidor Broker local
+
+paths:
+  /api/v1/queue:
+    get:
+      summary: Estat actual de la cua de torns
+      description: Retorna el pilot actiu i la llista ordenada dels usuaris en espera.
+      responses:
+        '200':
+          description: Estat de la cua obtingut correctament
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activePilot:
+                    type: string
+                    nullable: true
+                  waitingQueue:
+                    type: array
+                    items:
+                      type: string
+                required:
+                  - activePilot
+                  - waitingQueue
+
+  /api/v1/history:
+    get:
+      summary: Historial cronològic d'ordres
+      description: Retorna les ordres enviades al dron i les seves respostes.
+      responses:
+        '200':
+          description: Historial obtingut correctament
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  history:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          format: int64
+                        timestamp:
+                          type: string
+                          format: date-time
+                        username:
+                          type: string
+                        command:
+                          type: string
+                        response:
+                          type: string
+                      required:
+                        - id
+                        - timestamp
+                        - username
+                        - command
+                        - response
+                required:
+                  - history
+
+  /api/v1/telemetry:
+    get:
+      summary: Darrera telemetria del dron
+      description: Retorna les darreres dades de telemetria rebudes del dron.
+      responses:
+        '200':
+          description: Telemetria obtinguda correctament
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  battery:
+                    type: integer
+                    minimum: 0
+                    maximum: 100
+                    nullable: true
+                  height:
+                    type: integer
+                    nullable: true
+                  temperatureLow:
+                    type: integer
+                    nullable: true
+                  temperatureHigh:
+                    type: integer
+                    nullable: true
+                  velocityX:
+                    type: integer
+                    nullable: true
+                  velocityY:
+                    type: integer
+                    nullable: true
+                  velocityZ:
+                    type: integer
+                    nullable: true
+                required:
+                  - battery
+                  - height
+                  - temperatureLow
+                  - temperatureHigh
+                  - velocityX
+                  - velocityY
+                  - velocityZ

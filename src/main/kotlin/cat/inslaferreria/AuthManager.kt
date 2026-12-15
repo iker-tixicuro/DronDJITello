@@ -21,23 +21,22 @@ object AuthManager {
     private val usersMutex = Mutex()
 
     init {
-        carregarUsuaris()
+        loadUsers()
     }
 
-    private fun generarSalt(): String {
+    private fun generateSalt(): String {
         val saltBytes = ByteArray(16)
         SecureRandom().nextBytes(saltBytes)
         return Base64.getEncoder().encodeToString(saltBytes)
     }
 
-
-    private fun calcularHash(input: String): String {
+    private fun calculateHash(input: String): String {
         val bytes = MessageDigest.getInstance("SHA-256")
             .digest(input.toByteArray(Charsets.UTF_8))
         return Base64.getEncoder().encodeToString(bytes)
     }
 
-    suspend fun registrarUsuari(username: String, password: String): Boolean {
+    suspend fun registerUser(username: String, password: String): Boolean {
         var registrat = false
         require(username.isNotBlank()) {
             "El nom d'usuari no pot estar buit"
@@ -49,8 +48,8 @@ object AuthManager {
 
         usersMutex.withLock {
             if (!users.containsKey(username)) {
-                val salt = generarSalt()
-                val hash = calcularHash(salt + password)
+                val salt = generateSalt()
+                val hash = calculateHash(salt + password)
                 try {
                     withContext(Dispatchers.IO) {
                         usersFile.appendText("$username:$salt:$hash\n")
@@ -67,7 +66,7 @@ object AuthManager {
     }
 
     //Cargar usuariaos del archivo
-    private fun carregarUsuaris() {
+    private fun loadUsers() {
         if (usersFile.exists()) {
             val linies = usersFile.readLines()
 
@@ -82,7 +81,7 @@ object AuthManager {
     }
 
     //Comprobar que el usuario realmente existe
-    suspend fun autenticarUsuari(username: String, password: String): Boolean {
+    suspend fun authenticate(username: String, password: String): Boolean {
         var autenticat = false
         val credencials: Pair<String, String>? = usersMutex.withLock {
             users[username]
@@ -91,13 +90,13 @@ object AuthManager {
             val salt = credencials.first
             val hash = credencials.second
 
-            val hashCalculat = calcularHash(salt + password)
+            val hashCalculat = calculateHash(salt + password)
             autenticat = hashCalculat == hash
         }
         return autenticat
     }
 
-    fun generarToken() : String {
+    fun newToken() : String {
         val token = UUID.randomUUID().toString()
         return token
     }

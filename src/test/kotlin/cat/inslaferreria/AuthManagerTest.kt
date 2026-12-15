@@ -28,37 +28,37 @@ class AuthManagerTest {
 
     @Test
     fun registrarUsuari() = runBlocking {
-        val registrat = AuthManager.registrarUsuari("pilot1", "1234")
+        val registrat = AuthManager.registerUser("pilot1", "1234")
 
         assertTrue(registrat)
 
-        val duplicat = AuthManager.registrarUsuari("pilot1", "5678")
+        val duplicat = AuthManager.registerUser("pilot1", "5678")
 
         assertFalse(duplicat)
     }
 
     @Test
     fun autenticarUsuari() = runBlocking {
-        val registrat = AuthManager.registrarUsuari("pilot2", "1234")
+        val registrat = AuthManager.registerUser("pilot2", "1234")
         assertTrue(registrat)
 
         //Comprobamos las credenciales correctas
-        val autenticat = AuthManager.autenticarUsuari("pilot2", "1234")
+        val autenticat = AuthManager.authenticate("pilot2", "1234")
         assertTrue(autenticat)
 
         //Comprobamos una contraseña incorrecta
-        val contrasenyaIncorrecta = AuthManager.autenticarUsuari("pilot2", "5678")
+        val contrasenyaIncorrecta = AuthManager.authenticate("pilot2", "5678")
         assertFalse(contrasenyaIncorrecta)
 
         //Comprobamos un usuario inexistente
-        val usuariInexistent = AuthManager.autenticarUsuari("pilotInexistent", "1234")
+        val usuariInexistent = AuthManager.authenticate("pilotInexistent", "1234")
         assertFalse(usuariInexistent)
     }
 
     @Test
     fun comprovarSalts() = runBlocking {
-        assertTrue(AuthManager.registrarUsuari("pilot3", "1234"))
-        assertTrue(AuthManager.registrarUsuari("pilot4", "1234"))
+        assertTrue(AuthManager.registerUser("pilot3", "1234"))
+        assertTrue(AuthManager.registerUser("pilot4", "1234"))
 
         val linies = fitxerTest.readLines()
 
@@ -89,23 +89,23 @@ class AuthManagerTest {
     @Test
     fun validarDades() = runBlocking {
         assertFailsWith<IllegalArgumentException> {
-            AuthManager.registrarUsuari("", "1234")
+            AuthManager.registerUser("", "1234")
         }
 
         assertFailsWith<IllegalArgumentException> {
-            AuthManager.registrarUsuari("pilot5", "")
+            AuthManager.registerUser("pilot5", "")
         }
 
         assertFailsWith<IllegalArgumentException> {
-            AuthManager.registrarUsuari("   ", "1234")
+            AuthManager.registerUser("   ", "1234")
         }
 
     }
 
     @Test
     fun comprovarTokens() {
-        val token1 = AuthManager.generarToken()
-        val token2 = AuthManager.generarToken()
+        val token1 = AuthManager.newToken()
+        val token2 = AuthManager.newToken()
 
         assertNotEquals(token1, token2)
     }
@@ -114,11 +114,11 @@ class AuthManagerTest {
     fun registreConcurrent() = runBlocking {
 
         val registre1 = async(Dispatchers.IO) {
-            AuthManager.registrarUsuari("pilotConcurrent", "1234")
+            AuthManager.registerUser("pilotConcurrent", "1234")
         }
 
         val registre2 = async(Dispatchers.IO) {
-            AuthManager.registrarUsuari("pilotConcurrent", "5678")
+            AuthManager.registerUser("pilotConcurrent", "5678")
         }
 
         val resultat1 = registre1.await()

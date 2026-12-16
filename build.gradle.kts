@@ -22,7 +22,7 @@ kotlin {
 }
 
 application {
-    mainClass.set("cat.inslaferreria.MainKt")
+    mainClass.set("cat.inslaferreria.BrokerServerKt")
 }
 
 tasks.test {

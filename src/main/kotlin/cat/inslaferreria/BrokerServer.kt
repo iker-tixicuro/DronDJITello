@@ -196,23 +196,30 @@ private fun startSimulatorProcess(): Process {
 }
 
 private fun createSslServerSocket(port: Int): SSLServerSocket {
+
+    //Cargamos el almacen de claves del servidor
     val ks = KeyStore.getInstance("JKS")
 
-    FileInputStream("keystore.jks").use {
-        ks.load(it, "tellopass".toCharArray())
+    val password: String = System.getenv("TELLO_KEYSTORE_PASSWORD")
+        ?: throw IllegalStateException("Falta TELLO_KEYSTORE_PASSWORD")
+
+    FileInputStream("keystore.jks").use { fis ->
+        ks.load(fis, password.toCharArray())
     }
 
+    //Configuramos la clave privada y el certificado del servidor
     val kmf = KeyManagerFactory.getInstance(
         KeyManagerFactory.getDefaultAlgorithm()
     )
 
-    kmf.init(ks, "tellopass".toCharArray())
+    kmf.init(ks, password.toCharArray())
 
+    //Creamos el contexto SSL/TLS
     val ctx = SSLContext.getInstance("TLS")
     ctx.init(kmf.keyManagers, null, null)
 
-    return ctx.serverSocketFactory
-        .createServerSocket(port) as SSLServerSocket
+    //Creamos el socket seguro del servidor
+    return ctx.serverSocketFactory.createServerSocket(port) as SSLServerSocket
 }
 
 private suspend fun handleSslClient(

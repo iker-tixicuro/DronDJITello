@@ -9,6 +9,7 @@ build/
 .idea/jarRepositories.xml
 .idea/compiler.xml
 .idea/libraries/
+.idea/workspace.xml
 *.iws
 *.iml
 *.ipr
@@ -46,3 +47,6 @@ bin/
 
 keystore.jks
 users.db
+
+tellobroker.cer
+truststore.jks

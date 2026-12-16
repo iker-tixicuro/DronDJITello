@@ -1,5 +1,6 @@
 plugins {
     kotlin("jvm") version "2.4.21"
+    kotlin("plugin.serialization") version "2.4.21"
     application
 }
 
@@ -12,6 +13,7 @@ repositories {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     testImplementation(kotlin("test"))
 }
 
@@ -20,7 +22,7 @@ kotlin {
 }
 
 application {
-    mainClass.set("cat.inslaferreria.MainKt")
+    mainClass.set("cat.inslaferreria.BrokerServerKt")
 }
 
 tasks.test {

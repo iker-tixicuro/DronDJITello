@@ -62,6 +62,9 @@ fun main() {
         // Fil en segundo plano para ecuchar i telemetria del Broker
         thread(isDaemon = true) {
             try {
+                //Guardamos el momento de la ultima visualizacion
+                var lastTelemetryTime: Long = 0L
+
                 while (connected.get()) {
                     val msg: String = reader.readLine() ?: break
 
@@ -108,8 +111,15 @@ fun main() {
                             //Convertimos el JSON en un objeto Telemetry
                             val telemetry: Telemetry = Json.decodeFromString<Telemetry>(telemetryJson)
 
-                            println("\n[TELEMETRIA] Bateria: ${telemetry.battery}% | " +
-                                    "Altura: ${telemetry.height} cm")
+                            val currentTime: Long = System.currentTimeMillis()
+
+                            //Mostramos la telemetria cada 5 segundos
+                            if (currentTime - lastTelemetryTime >= 5000L) {
+                                println("\n[TELEMETRIA] Bateria: ${telemetry.battery}% | " +
+                                        "Altura: ${telemetry.height} cm")
+
+                                lastTelemetryTime = currentTime
+                            }
                         }
                         else -> {
                             println("\n[SERVIDOR] $msg")

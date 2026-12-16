@@ -47,21 +47,23 @@ class TelloClientTest {
         }
 
         val tello = TelloClient(
-            host = "127.0.0.1",
-            port = server.localPort,
-            commandDelayMs = 0,
+            droneIp = "127.0.0.1",
+            commandPort = server.localPort
         )
 
         try {
-            tello.connect()
-            assertEquals(87, tello.battery())
+            assertEquals("ok", tello.sendCommand("command"))
+            assertEquals("87", tello.sendCommand("battery?"))
 
-            tello.takeoff()
+            assertEquals("ok", tello.sendCommand("takeoff"))
+
             repeat(4) {
-                tello.forward(100)
-                tello.rotateClockwise(90)
+                assertEquals("ok", tello.sendCommand("forward 100"))
+                assertEquals("ok", tello.sendCommand("cw 90"))
             }
-            tello.land()
+
+            assertEquals("ok", tello.sendCommand("land"))
+
         } finally {
             tello.close()
             server.close()

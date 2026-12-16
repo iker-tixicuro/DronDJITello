@@ -12,7 +12,7 @@ data class ConnectedPilot(
 
 class FlightQueueManager(
     private val scope: CoroutineScope,
-    private val onEmergencyLand: () -> Unit
+    private val onEmergencyLand: suspend () -> Unit
 ) {
     private val mutex = Mutex()
     private val queue = LinkedList<ConnectedPilot>()
@@ -44,7 +44,7 @@ class FlightQueueManager(
         mutex.withLock {
             if (activePilot == null) {
                 grantLocked(pilot)
-            } else if (activePilot?.username != pilot.username && queue.none { it.username == pilot.username }) {
+            }else if (activePilot !== pilot && queue.none { it === pilot }) {
                 queue.add(pilot)
                 val pos = queue.size
                 scope.launch { pilot.notifyClient("ROLE:OBSERVER;QUEUE_POS:$pos") }
@@ -52,21 +52,46 @@ class FlightQueueManager(
         }
     }
 
-    suspend fun verifyToken(token: String): Boolean = mutex.withLock {
-        if (token.isNotBlank() && token == activeToken) {
-            lastActivityTime = System.currentTimeMillis()
-            true
-        } else {
-            false
+    suspend fun executeCommand(
+        pilot: ConnectedPilot,
+        token: String,
+        action: suspend () -> Unit
+    ): Boolean {
+        var valid = false
+
+        mutex.withLock {
+            if (activePilot === pilot &&
+                token.isNotBlank() &&
+                token == activeToken
+            ) {
+                lastActivityTime = System.currentTimeMillis()
+                action()
+                valid = true
+            }
         }
+
+        return valid
     }
 
-    suspend fun releaseTurn(username: String, reason: String = "Torn alliberat pel pilot") {
+    suspend fun releaseTurn(
+        pilot: ConnectedPilot,
+        reason: String = "Torn alliberat pel pilot"
+    ) {
         mutex.withLock {
-            if (activePilot?.username == username) {
+            if (activePilot === pilot) {
+                //Aterrizamos el dron antes de conceder otro turno
+                onEmergencyLand()
                 revokeCurrentLocked(reason)
             } else {
-                queue.removeIf { it.username == username }
+                //Eliminamos la sesion de la cola
+                queue.removeIf { it === pilot }
+
+                //Actualizamos las posiciones de los observadores
+                queue.forEachIndexed { idx, p ->
+                    scope.launch {
+                        p.notifyClient("ROLE:OBSERVER;QUEUE_POS:${idx + 1}")
+                    }
+                }
             }
         }
     }
@@ -77,14 +102,14 @@ class FlightQueueManager(
         activeToken = token
         lastActivityTime = System.currentTimeMillis()
 
-        println("[CUA] Control atorgat a '${pilot.username}' (Token: $token)")
+        println("[CUA] Control atorgat a '${pilot.username}'")
         scope.launch { pilot.notifyClient("ROLE:PILOT;TOKEN:$token;TIMEOUT:60") }
 
         turnJob?.cancel()
         turnJob = scope.launch {
             delay(60_000L)
             mutex.withLock {
-                if (activePilot?.username == pilot.username) {
+                if (activePilot === pilot && activeToken == token) {
                     onEmergencyLand()
                     revokeCurrentLocked("Timeout màxim de 60 segons esgotat")
                 }

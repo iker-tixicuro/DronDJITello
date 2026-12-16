@@ -72,16 +72,15 @@ fun main() = runBlocking {
         }
     }
 
+    //Configuración del gestor de turnos
     val queueManager = FlightQueueManager(this) {
         val response: String = tello.sendCommand("land")
 
-        addCommandLog(
-            history = commandHistory,
-            commandId = commandId,
-            username = "SYSTEM_WATCHDOG",
-            command = "land",
-            response = response
-        )
+        addCommandLog(commandHistory, commandId, "SYSTEM", "land", response)
+
+        if (response != "ok") {
+            println("[ERROR] No s'ha confirmat l'aterratge: $response")
+        }
     }
 
     val restServer = RestApiServer(
@@ -119,7 +118,7 @@ fun main() = runBlocking {
     }
 }
 
-//Convertimos la telemetria UDP en datos estructurados
+///Convertimos la telemetria UDP en datos estructurados
 private fun parseTelemetry(data: String): Telemetry {
     val values = mutableMapOf<String, Int?>()
 
@@ -127,10 +126,7 @@ private fun parseTelemetry(data: String): Telemetry {
         val parts = field.split(":", limit = 2)
 
         if (parts.size == 2) {
-            val key: String = parts[0].trim()
-            val value: Int? = parts[1].trim().toIntOrNull()
-
-            values[key] = value
+            values[parts[0].trim()] = parts[1].trim().toIntOrNull()
         }
     }
 
@@ -154,15 +150,15 @@ private fun addCommandLog(
     response: String
 ) {
     synchronized(history) {
-        val log = CommandLog(
-            id = commandId.incrementAndGet(),
-            timestamp = Instant.now().toString(),
-            username = username,
-            command = command,
-            response = response
+        history.add(
+            CommandLog(
+                id = commandId.incrementAndGet(),
+                timestamp = Instant.now().toString(),
+                username = username,
+                command = command,
+                response = response
+            )
         )
-
-        history.add(log)
     }
 }
 
@@ -196,23 +192,30 @@ private fun startSimulatorProcess(): Process {
 }
 
 private fun createSslServerSocket(port: Int): SSLServerSocket {
+
+    //Cargamos el almacen de claves del servidor
     val ks = KeyStore.getInstance("JKS")
 
-    FileInputStream("keystore.jks").use {
-        ks.load(it, "tellopass".toCharArray())
+    val password: String = System.getenv("TELLO_KEYSTORE_PASSWORD")
+        ?: throw IllegalStateException("Falta TELLO_KEYSTORE_PASSWORD")
+
+    FileInputStream("keystore.jks").use { fis ->
+        ks.load(fis, password.toCharArray())
     }
 
+    //Configuramos la clave privada y el certificado del servidor
     val kmf = KeyManagerFactory.getInstance(
         KeyManagerFactory.getDefaultAlgorithm()
     )
 
-    kmf.init(ks, "tellopass".toCharArray())
+    kmf.init(ks, password.toCharArray())
 
+    //Creamos el contexto SSL/TLS
     val ctx = SSLContext.getInstance("TLS")
     ctx.init(kmf.keyManagers, null, null)
 
-    return ctx.serverSocketFactory
-        .createServerSocket(port) as SSLServerSocket
+    //Creamos el socket seguro del servidor
+    return ctx.serverSocketFactory.createServerSocket(port) as SSLServerSocket
 }
 
 private suspend fun handleSslClient(
@@ -235,7 +238,7 @@ private suspend fun handleSslClient(
         explicitNulls = true
     }
 
-    var authenticatedUser: String? = null
+    var session: ConnectedPilot? = null
     var telemetryJob: Job? = null
 
     try {
@@ -251,7 +254,7 @@ private suspend fun handleSslClient(
             return@coroutineScope
         }
 
-        authenticatedUser = parts[1]
+        val authenticatedUser: String = parts[1]
         writer.println("AUTH_OK:Benvingut $authenticatedUser")
         println("[SSL] Usuari '$authenticatedUser' autenticat des de ${socket.inetAddress.hostAddress}")
 
@@ -265,11 +268,13 @@ private suspend fun handleSslClient(
             }
         }
 
-        val session = ConnectedPilot(authenticatedUser) { msg ->
+        //Creamos la sesion del cliente
+        val pilot = ConnectedPilot(authenticatedUser) { msg ->
             writer.println(msg)
         }
 
-        queueManager.enqueueOrGrant(session)
+        session = pilot
+        queueManager.enqueueOrGrant(pilot)
 
         while (isActive) {
             val line = withContext(Dispatchers.IO) {
@@ -278,39 +283,29 @@ private suspend fun handleSslClient(
 
             when {
                 line == "RELEASE" -> {
-                    queueManager.releaseTurn(authenticatedUser)
+                    queueManager.releaseTurn(pilot)
                 }
 
                 line == "REQUEST_TURN" -> {
-                    queueManager.enqueueOrGrant(session)
+                    queueManager.enqueueOrGrant(pilot)
                 }
 
                 line.startsWith("COMMAND:") -> {
-                    val cmdPart = line
-                        .substringAfter("COMMAND:")
-                        .substringBefore(";")
-
+                    val cmdPart = line.substringAfter("COMMAND:").substringBefore(";")
                     val tokenPart = line.substringAfter("TOKEN:", "")
 
-                    if (queueManager.verifyToken(tokenPart)) {
-
+                    //Validamos la sesion y ejecutamos el comando
+                    val valid: Boolean = queueManager.executeCommand(pilot, tokenPart) {
                         val droneReply: String = tello.sendCommand(cmdPart)
 
-                        //Guardamos el comando como un objeto CommandLog
-                        addCommandLog(
-                            history = history,
-                            commandId = commandId,
-                            username = authenticatedUser,
-                            command = cmdPart,
-                            response = droneReply
-                        )
+                        //Guardamos el comando en el historial
+                        addCommandLog(history, commandId, authenticatedUser, cmdPart, droneReply)
 
                         writer.println("CMD_RESULT:$cmdPart -> $droneReply")
+                    }
 
-                    } else {
-                        writer.println(
-                            "CMD_REJECTED:Token invàlid, expirat o no tens el torn actiu"
-                        )
+                    if (!valid) {
+                        writer.println("CMD_REJECTED:Token invàlid o torn no actiu")
                     }
                 }
             }
@@ -322,8 +317,11 @@ private suspend fun handleSslClient(
     } finally {
         telemetryJob?.cancel()
         try {
-            authenticatedUser?.let {
-                queueManager.releaseTurn(it, "Client desconnectat")
+            //Liberamos el turno de la sesion desconectada
+            withContext(NonCancellable) {
+                session?.let {
+                    queueManager.releaseTurn(it, "Client desconnectat")
+                }
             }
         } finally {
             socket.close()
